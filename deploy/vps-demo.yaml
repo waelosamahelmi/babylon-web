@@ -1,0 +1,30 @@
+# Demo on the VPS through Hostinger's Docker Manager: downloads the built site from GitHub and serves it.
+# To update: put a newer commit in REF and deploy again.
+services:
+  fetch:
+    image: caddy:2-alpine
+    restart: "no"
+    environment:
+      REF: "__REF__"
+    volumes: ["site:/site"]
+    command:
+      - sh
+      - -c
+      - >-
+        set -e; cd /tmp;
+        wget -qO s.tgz "https://codeload.github.com/waelosamahelmi/babylon-web/tar.gz/$$REF";
+        rm -rf /site/*;
+        tar xzf s.tgz -C /site --strip-components=1 "babylon-web-$$REF/dist" "babylon-web-$$REF/deploy";
+        sed -i 's#root \* /srv#root * /site/dist#; s#X-Content-Type-Options nosniff#X-Content-Type-Options nosniff\n\t\tX-Robots-Tag "noindex, nofollow"#' /site/deploy/Caddyfile;
+        ls /site/dist | wc -l
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      fetch: { condition: service_completed_successfully }
+    volumes: ["site:/site:ro"]
+    command: caddy run --config /site/deploy/Caddyfile --adapter caddyfile
+    ports: ["8087:8080"]
+    mem_limit: 256m
+volumes:
+  site:
