@@ -24,7 +24,17 @@ function init(root: HTMLElement): void {
   const ease = (x: number) => { const c = clamp(x); return c * c * (3 - 2 * c); };
   const show = (el: HTMLElement, o: number) => { el.style.opacity = o.toFixed(3); el.style.visibility = o < 0.01 ? "hidden" : "visible"; };
 
+  /** Frame for a point of the camera move; frames are not evenly spaced in time */
+  const frameAt = (t: number): number => {
+    let lo = 0, hi = cut.times.length - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cut.times[m]! <= t) lo = m; else hi = m; }
+    const a = cut.times[lo]!, b = cut.times[hi]!;
+    return lo + clamp((t - a) / (b - a || 1));
+  };
+
   let H = 1, W = 1, target = 0, now = -1, raf = 0;
+  let lean = 0; // when scrolling rests, the picture drifts to the closest fully rendered frame
+  let still = 0;
 
   const measure = () => {
     W = root.clientWidth;
@@ -39,7 +49,7 @@ function init(root: HTMLElement): void {
 
   const render = (y: number) => {
     const f = y / FILM;
-    film.draw(clamp(f) * (cut.frames - 1));
+    film.draw(frameAt(clamp(f)) + lean);
     for (const c of caps) {
       const span = Math.max(0.03, c.full - c.from);
       const o = Math.min(ease((f - c.from) / span), 1 - ease((f - c.out) / 0.06));
@@ -93,8 +103,17 @@ function init(root: HTMLElement): void {
     if (now < 0) now = target;
     now += (target - now) * 0.16;
     if (Math.abs(target - now) < 0.0006) now = target;
+    const moving = now !== target;
+    still = moving ? 0 : still + 1;
+    let rest = 0;
+    if (still > 8 && now < FILM) {
+      const at = frameAt(clamp(now / FILM));
+      rest = cut.keys.reduce((p, k) => (Math.abs(k - at) < Math.abs(p - at) ? k : p), 0) - at;
+    }
+    lean += (rest - lean) * (moving ? 0.2 : 0.12);
+    if (Math.abs(rest - lean) < 0.05) lean = rest;
     render(now);
-    if (now !== target) raf = requestAnimationFrame(tick);
+    if (moving || still <= 9 || lean !== rest) raf = requestAnimationFrame(tick);
   };
   const read = () => {
     target = Math.max(0, -root.getBoundingClientRect().top / H);

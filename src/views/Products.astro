@@ -17,7 +17,7 @@ const t = useText(lang);
       {PRODUCTS.map((p) => (
         <li id={p.id} data-rise style={`--g:${p.ground}`}>
           <div class="niche"><img src={`/img/packs/${p.id}.webp`} alt="" width="1000" height="688" loading="lazy" /></div>
-          <h2 class="t3">{pick(lang, p.name)}{p.weight && <span class="num">{p.weight} g</span>}</h2>
+          <h2 class="t3">{pick(lang, p.name)}{p.weight && <span class="num" dir="ltr">{p.weight} g</span>}</h2>
           <p>{pick(lang, p.desc)}</p>
           {p.origin && <p class="origin">{t("Lihan alkuperä", "Meat origin", "منشأ اللحم")}: {pick(lang, p.origin)}</p>}
         </li>

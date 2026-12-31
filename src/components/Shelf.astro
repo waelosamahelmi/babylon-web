@@ -18,7 +18,7 @@ const first = PRODUCTS[0]!;
           <div class="info">
             <h3 class="t2 name">{pick(lang, p.name)}</h3>
             <p class="lead">{pick(lang, p.desc)}</p>
-            {p.weight && <p class="num g">{p.weight} g</p>}
+            {p.weight && <p class="num g"><span dir="ltr">{p.weight} g</span></p>}
           </div>
         </article>
       ))}
