@@ -17,7 +17,7 @@ const n = FOOD_POINTS.length;
 <section class="stage" data-stage style={`--n:${list.length}`}>
   <div class="view">
     <picture class="poster">
-      <source media="(max-aspect-ratio: 4/5)" srcset="/film/poster-p.webp" />
+      <source media="(max-aspect-ratio: 4/5)" srcset="/film/poster-phone.webp" />
       <img src="/film/poster-l.webp" alt="" width="1280" height="720" fetchpriority="high" />
     </picture>
     <canvas data-film aria-hidden="true"></canvas>
@@ -131,8 +131,25 @@ const n = FOOD_POINTS.length;
   .pick .link { white-space: nowrap; padding-block: .8rem; }
 
   @media (max-aspect-ratio: 4/5) {
-    :global(.motion) .shade { background: linear-gradient(to top, #150a06 6%, #6b4029 34%, #fff 60%); }
-    :global(.motion) li .wrap { align-items: flex-end; padding-block-end: calc(7.2rem + 3svh); }
+    /* The picture fills the tallest screen the phone can show, so no strip opens when the address bar hides;
+       --toolbar keeps text and buttons above that bar while it is there. */
+    .stage { --toolbar: calc(100lvh - 100svh); }
+    .view { background: linear-gradient(#232c49, #7a5264 42%, #2a140c 62%); }
+    :global(.motion) .stage { height: calc(320lvh + var(--n) * 30lvh + 100lvh); }
+    :global(.motion) .view { height: 100lvh; }
+    :global(.motion) .cap { padding-block-end: calc(var(--toolbar) + 2.2rem); }
+    /* The title stands in the sky and leaves the gate in view */
+    .hero, :global(.motion) .hero { align-items: stretch; padding-block-start: calc(var(--bar) + 1.2rem); text-align: center; }
+    .hero .wrap { align-content: space-between; justify-items: center; }
+    .hero .t1 { font-size: clamp(3.1rem, 15.5vw, 6rem); text-shadow: 0 .05em .5em rgb(18 11 8 / .45); }
+    .hero .side { text-shadow: 0 0 1rem rgb(18 11 8 / .8); }
+    .hero .side .row { justify-content: center; margin-block-start: 1.1rem; }
+    .hero .btn { padding-inline: 1.35rem; text-shadow: none; }
+    :global(.motion) .head { inset-block-start: 1.3rem; text-align: center; }
+    :global(.motion) .pick { inset-block-end: calc(var(--toolbar) + .9rem); }
+    :global(.motion) .shade, .shade { background: linear-gradient(to top, #1a0c07, #7a4a30 20%, #fff 42%); }
+    :global(.motion) li .wrap { align-items: flex-end; text-align: center; padding-block-end: calc(var(--toolbar) + 5.4rem); }
+    :global(.motion) li dl { justify-content: center; margin-block-start: .8rem; }
     :global(.motion) .copy { width: 100%; }
     :global(.motion) .copy .t2 { font-size: clamp(2.3rem, 10.5vw, 4rem); }
     :global(.motion) .copy .lead { margin-block-start: .5rem; }

@@ -6,7 +6,7 @@ const { lang } = Astro.props as { lang: Lang };
 const t = useText(lang);
 ---
 <section class="cta">
-  <picture class="pic"><source media="(max-aspect-ratio: 4/5)" srcset="/film/poster-p.webp" /><img src="/film/poster-l.webp" alt="" width="1280" height="720" loading="lazy" data-drift /></picture>
+  <picture class="pic"><source media="(max-aspect-ratio: 4/5)" srcset="/film/poster-phone.webp" /><img src="/film/poster-l.webp" alt="" width="1280" height="720" loading="lazy" data-drift /></picture>
   <div class="wrap">
     <h2 class="t1" data-rise>{t("Nälkä Lahdessa?", "Hungry in Lahti?", "جائع في لاهتي؟")}</h2>
     <div data-rise>

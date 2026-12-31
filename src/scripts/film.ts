@@ -4,7 +4,7 @@
  */
 export interface Film { draw(position: number): void; resize(): void }
 
-export function createFilm(canvas: HTMLCanvasElement, urlOf: (i: number) => string, count: number, window_: number, onFirst: () => void): Film {
+export function createFilm(canvas: HTMLCanvasElement, urlOf: (i: number) => string, count: number, window_: number, sharpness: number, onFirst: () => void): Film {
   const ctx = canvas.getContext("2d", { alpha: false })!;
   const blobs = new Array<Blob | undefined>(count);
   const bitmaps = new Map<number, ImageBitmap>();
@@ -81,7 +81,7 @@ export function createFilm(canvas: HTMLCanvasElement, urlOf: (i: number) => stri
       tend();
     },
     resize() {
-      const r = Math.min(devicePixelRatio, 1.5);
+      const r = Math.min(devicePixelRatio, sharpness);
       canvas.width = Math.round(canvas.clientWidth * r);
       canvas.height = Math.round(canvas.clientHeight * r);
       ctx.imageSmoothingQuality = "high";

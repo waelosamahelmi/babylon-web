@@ -7,7 +7,7 @@ const t = useText(lang);
 const H = page ? "h1" : "h2";
 ---
 <section class:list={["counter", { page }]}>
-  <div class="pic"><img src="/film/counter.webp" alt={t("Havainnekuva Babylonin ruokapisteestä marketissa: lämmintä ruokaa vitriinissä, kebabvarras ja tuotehylly", "Visualisation of a Babylon counter in a supermarket: hot food behind glass, a döner spit and a product shelf", "تصوّر لنقطة بيع بابلون داخل سوبرماركت: طعام ساخن وسيخ دونر ورف منتجات")} width="1920" height="1080" loading={page ? "eager" : "lazy"} fetchpriority={page ? "high" : undefined} /></div>
+  <div class="pic"><picture><source media="(max-aspect-ratio: 4/5)" srcset="/film/counter-p.webp" width="1000" height="1120" /><img src="/film/counter.webp" alt={t("Havainnekuva Babylonin ruokapisteestä marketissa: lämmintä ruokaa vitriinissä, kebabvarras ja tuotehylly", "Visualisation of a Babylon counter in a supermarket: hot food behind glass, a döner spit and a product shelf", "تصوّر لنقطة بيع بابلون داخل سوبرماركت: طعام ساخن وسيخ دونر ورف منتجات")} width="1920" height="1080" loading={page ? "eager" : "lazy"} fetchpriority={page ? "high" : undefined} /></picture></div>
   <div class="wrap">
     <H class="t1">{t("Babylon marketissa", "Babylon at the market", "بابلون في السوبرماركت")}</H>
     <div class="side">
@@ -27,5 +27,6 @@ const H = page ? "h1" : "h2";
   .t1 { text-shadow: 0 .1em .5em rgb(18 11 8 / .55); }
   .side { max-width: 38rem; }
   .btn { margin-block-start: 1.6rem; }
+  @media (max-aspect-ratio: 4/5) { .pic img, .page .pic img { height: auto; aspect-ratio: 1000 / 1120; } .wrap { margin-block-start: -2.5rem; } .t1 { font-size: clamp(2.7rem, 12.5vw, 6rem); } }
   @media (min-width: 64rem) { .wrap { grid-template-columns: 1.5fr 1fr; align-items: end; } }
 </style>

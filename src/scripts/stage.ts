@@ -16,10 +16,10 @@ function init(root: HTMLElement): void {
 
   const tall = matchMedia("(max-aspect-ratio: 4/5)").matches;
   const cut = tall ? film_.portrait : film_.landscape;
-  const film = createFilm(canvas, (i) => `/film/${tall ? "p" : "l"}/${String(i).padStart(3, "0")}.webp`, cut.frames, tall ? 6 : 10, () => { canvas.style.visibility = "visible"; });
+  const film = createFilm(canvas, (i) => `/film/${tall ? "phone" : "l"}/${String(i).padStart(3, "0")}.webp`, cut.frames, tall ? 6 : 10, tall ? 2.1 : 1.5, () => { canvas.style.visibility = "visible"; });
 
-  const FILM = 6.2; // scroll length of the film, in screens
-  const STEP = 0.46; // and of each pizza
+  const FILM = tall ? 3.2 : 6.2; // scroll length of the film, in screens
+  const STEP = tall ? 0.3 : 0.46; // and of each pizza
   const clamp = (x: number) => Math.min(1, Math.max(0, x));
   const ease = (x: number) => { const c = clamp(x); return c * c * (3 - 2 * c); };
   const show = (el: HTMLElement, o: number) => { el.style.opacity = o.toFixed(3); el.style.visibility = o < 0.01 ? "hidden" : "visible"; };
@@ -50,17 +50,19 @@ function init(root: HTMLElement): void {
   const render = (y: number) => {
     const f = y / FILM;
     film.draw(frameAt(clamp(f)) + lean);
+    let read_ = 0;
     for (const c of caps) {
       const span = Math.max(0.03, c.full - c.from);
       const o = Math.min(ease((f - c.from) / span), 1 - ease((f - c.out) / 0.06));
       show(c.el, o);
+      read_ = Math.max(read_, o);
       c.el.style.transform = `translate3d(0,${((1 - o) * (f < c.full ? 5 : -5)).toFixed(2)}svh,0)`;
     }
 
     const live = ease((f - 0.985) / 0.015);
     plate.style.opacity = live.toFixed(3);
     show(wrap, live);
-    if (live <= 0) { shade.style.opacity = String(1 - ease((f - 0.88) / 0.08)); return; }
+    if (live <= 0) { shade.style.opacity = tall ? read_.toFixed(3) : String(1 - ease((f - 0.88) / 0.08)); return; }
 
     const raw = Math.min(pizzas.length - 1, Math.max(0, (y - FILM - 0.25) / STEP));
     const i0 = Math.floor(raw);
@@ -71,9 +73,10 @@ function init(root: HTMLElement): void {
     show(pick, settle);
 
     const pie = parseFloat(root.style.getPropertyValue("--pie"));
-    const scale = tall ? 1 - settle * Math.max(0, 1 - (W * 0.86) / pie) : 1;
+    const full = Math.min(W * 0.88, H * 0.44); // on phones the pizza grows to fill the space above its name
+    const scale = tall ? 1 + settle * (full / pie - 1) : 1;
     const ax = tall ? 0 : settle * W * 0.19 * rtl;
-    const ay = tall ? -settle * H * 0.17 : 0;
+    const ay = tall ? settle * (60 + full / 2 - H / 2) : 0;
     pizzas.forEach(({ el, pie: img, copy }, i) => {
       const d = i - pos;
       const near = Math.abs(d) < 1;
@@ -121,6 +124,15 @@ function init(root: HTMLElement): void {
   };
 
   thumbs.forEach((b, i) => b.addEventListener("click", () => scrollTo({ top: root.offsetTop + (FILM + 0.25 + (i + 0.08) * STEP) * H, behavior: "smooth" })));
+  // Phones: swipe sideways through the pizzas
+  let sx = 0, sy = 0;
+  wrap.addEventListener("touchstart", (e) => { sx = e.touches[0]!.clientX; sy = e.touches[0]!.clientY; }, { passive: true });
+  wrap.addEventListener("touchend", (e) => {
+    const dx = e.changedTouches[0]!.clientX - sx, dy = e.changedTouches[0]!.clientY - sy;
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    const i = thumbs.findIndex((b) => b.hasAttribute("aria-current")) + (dx * rtl < 0 ? 1 : -1);
+    thumbs[Math.min(thumbs.length - 1, Math.max(0, i))]?.click();
+  }, { passive: true });
   addEventListener("scroll", read, { passive: true });
   let width = innerWidth;
   addEventListener("resize", () => { if (!tall || innerWidth !== width) { width = innerWidth; measure(); } });

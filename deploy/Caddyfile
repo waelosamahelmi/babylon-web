@@ -22,6 +22,10 @@
 	@media path /film/* /img/*
 	header @media Cache-Control "public, max-age=2592000"
 
+	# Pages are checked for changes on every visit
+	@pages not path /_astro/* /film/* /img/*
+	header @pages Cache-Control "no-cache"
+
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
