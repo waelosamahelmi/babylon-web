@@ -1,40 +1,34 @@
 ---
 import Layout from "@/components/Layout.astro";
-import PageHead from "@/components/PageHead.astro";
+import ProductPanel from "@/components/ProductPanel.astro";
 import Places from "@/components/Places.astro";
 import { PRODUCTS } from "@/data/products";
-import { pick, useText, type Lang } from "@/lib/i18n";
+import { useText, type Lang } from "@/lib/i18n";
 const { lang } = Astro.props as { lang: Lang };
 const t = useText(lang);
 ---
 <Layout lang={lang} page="products" title={t("Tuotteet kaupassa | Ravintola Babylon", "In-store products | Ravintola Babylon", "منتجاتنا في المتاجر | رافينتولا بابلون")}
   description={t("Babylonin valmisateriat ja baklava kaupan hyllystä: kebab, kanadöner, tikka masala, currypasta, lohi ja kasvismix.", "Babylon ready meals and baklava from the shop shelf: kebab, chicken döner, tikka masala, curry pasta, salmon and a vegetarian mix.", "وجبات بابلون الجاهزة والبقلاوة على رفوف المتاجر.")}>
-  <PageHead title={t("Tuotteet kaupassa", "In-store products", "منتجاتنا في المتاجر")} image="/film/shelf.webp" position="50% 42%">
-    <p class="lead">{t("Samat maut kuin ravintolassa, valmiina kylmähyllyssä.", "The flavours of our restaurants, ready in the chilled aisle.", "نكهات مطاعمنا جاهزة في ثلاجة المتجر.")}</p>
-  </PageHead>
-  <section class="wrap band">
-    <ul>
-      {PRODUCTS.map((p) => (
-        <li id={p.id} data-rise style={`--g:${p.ground}`}>
-          <div class="niche"><img src={`/img/packs/${p.id}.webp`} alt="" width="1000" height="688" loading="lazy" /></div>
-          <h2 class="t3">{pick(lang, p.name)}{p.weight && <span class="num" dir="ltr">{p.weight} g</span>}</h2>
-          <p>{pick(lang, p.desc)}</p>
-          {p.origin && <p class="origin">{t("Lihan alkuperä", "Meat origin", "منشأ اللحم")}: {pick(lang, p.origin)}</p>}
-        </li>
-      ))}
-    </ul>
-    <p class="note lead">{t("Valikoima vaihtelee kaupoittain. Tarkista ainesosat ja allergeenit aina pakkauksesta.", "The range varies by store. Always check ingredients and allergens on the pack.", "تختلف التشكيلة حسب المتجر. راجع المكونات ومسببات الحساسية على العبوة دائماً.")}</p>
+  <header>
+    <div class="say">
+      <h1 class="t1">{t("Babylon hyllyssä", "Babylon on the shelf", "بابلون على الرف")}</h1>
+      <p class="lead">{t("Samat maut kuin ravintolassa, valmiina kaupan kylmähyllyssä.", "The flavours of our restaurants, ready in the chilled aisle.", "نكهات مطاعمنا جاهزة في ثلاجة المتجر.")}</p>
+    </div>
+    <img src="/film/shelf-2.webp" alt={t("Havainnekuva Babylonin tuotehyllystä", "Visualisation of the Babylon product shelf", "تصوّر لرف منتجات بابلون")} width="1280" height="1440" fetchpriority="high" />
+  </header>
+  <section class="wall" aria-label={t("Tuotteet", "Products", "المنتجات")}>
+    {PRODUCTS.map((p, i) => <ProductPanel lang={lang} product={p} wide={i === PRODUCTS.length - 1} eager={i < 1} />)}
   </section>
+  <p class="note lead wrap">{t("Valikoima vaihtelee kaupoittain. Tarkista ainesosat ja allergeenit aina pakkauksesta.", "The range varies by store. Always check ingredients and allergens on the pack.", "تختلف التشكيلة حسب المتجر. راجع المكونات ومسببات الحساسية على العبوة دائماً.")}</p>
   <Places lang={lang} />
 </Layout>
 <style>
-  ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: clamp(3rem, 5vw, 5rem) clamp(1.5rem, 3vw, 3rem); }
-  .niche { display: grid; align-items: end; aspect-ratio: 1; padding: 0 0 9%; border-radius: 50vw 50vw .4rem .4rem; background: radial-gradient(80% 70% at 50% 60%, color-mix(in oklab, var(--g), #fff 14%), color-mix(in oklab, var(--g), #000 38%)); }
-  .niche img { width: 108%; max-width: none; margin-inline: -4%; filter: drop-shadow(0 1.4rem 1.3rem rgb(0 0 0 / .45)); transition: transform .9s var(--ease); }
-  li:hover .niche img { transform: translateY(-1rem) scale(1.04); }
-  h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-block: 1.5rem .5rem; }
-  h2 span { flex: none; font-size: .8em; color: var(--gold-pale); }
-  li p { color: #e2cfae; line-height: 1.5; }
-  .origin { margin-block-start: .4rem; font-size: .95rem; }
-  .note { margin-block-start: clamp(3rem, 6vw, 5rem); max-width: 42rem; }
+  header { display: grid; background: var(--night); overflow: hidden; }
+  header img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+  .say { padding: clamp(2.5rem, 6vw, 6rem) var(--gutter); align-self: end; }
+  .say .lead { max-width: 28rem; margin-block-start: 1.4rem; }
+  .wall { display: grid; }
+  .note { padding-block: clamp(3rem, 5vw, 4.5rem); }
+  @media (max-width: 63.99rem) { header img { order: -1; aspect-ratio: 1; } .say { margin-block-start: -6rem; padding-block-start: 5rem; position: relative; background: linear-gradient(transparent, var(--night) 5rem); } }
+  @media (min-width: 64rem) { header { grid-template-columns: 1.1fr 1fr; height: min(calc(100svh - var(--bar)), 56rem); } .wall { grid-template-columns: 1fr 1fr; } .wall > :global(:last-child) { grid-column: 1 / -1; } }
 </style>
