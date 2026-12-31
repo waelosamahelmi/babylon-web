@@ -1,0 +1,53 @@
+---
+import "@/styles/global.css";
+import { LANGS, dirOf, pathOf, useText, type Lang, type Page } from "@/lib/i18n";
+import { LAHTI, ORDER_URL } from "@/data/places";
+import Footer from "./Footer.astro";
+import Header from "./Header.astro";
+
+interface Props { lang: Lang; page: Page; title: string; description: string; overlay?: boolean }
+const { lang, page, title, description, overlay = false } = Astro.props;
+const site = Astro.site!;
+const t = useText(lang);
+const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const schema = {
+  "@context": "https://schema.org", "@type": "Restaurant", name: "Ravintola Babylon Lahti", url: site.href, image: new URL("/og.jpg", site).href,
+  telephone: LAHTI.phone, servesCuisine: ["Pizza", "Kebab", "Middle Eastern"], hasMenu: new URL(pathOf("fi", "menu"), site).href,
+  address: { "@type": "PostalAddress", streetAddress: LAHTI.address, postalCode: LAHTI.postal, addressLocality: LAHTI.city, addressCountry: "FI" },
+  openingHoursSpecification: LAHTI.hours.flatMap((h, i) => (h ? [{ "@type": "OpeningHoursSpecification", dayOfWeek: days[i], opens: h[0], closes: h[1] }] : [])),
+  potentialAction: { "@type": "OrderAction", target: ORDER_URL },
+};
+---
+<!doctype html>
+<html lang={lang} dir={dirOf(lang)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(pathOf(lang, page), site)} />
+    {LANGS.map((l) => <link rel="alternate" hreflang={l} href={new URL(pathOf(l, page), site)} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(pathOf("fi", page), site)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL("/og.jpg", site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#120b08" />
+    <link rel="icon" href="/img/crest-sm.webp" type="image/webp" />
+    <slot name="head" />
+    <script is:inline>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");</script>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t("Siirry sisältöön", "Skip to content", "انتقل إلى المحتوى")}</a>
+    <Header lang={lang} page={page} overlay={overlay} />
+    <main id="main"><slot /></main>
+    <Footer lang={lang} />
+    <script>import "@/scripts/site";</script>
+  </body>
+</html>
+<style>
+  .skip { position: fixed; inset-block-start: -6rem; inset-inline-start: 1rem; z-index: 99; padding: 1rem 1.5rem; background: var(--gold); color: var(--night); font-weight: 600; }
+  .skip:focus { inset-block-start: 1rem; }
+</style>

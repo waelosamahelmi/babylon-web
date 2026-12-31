@@ -1,0 +1,4 @@
+{
+  "landscape": { "frames": 180, "width": 1280, "height": 720, "pie": 0.4085 },
+  "portrait": { "frames": 150, "width": 576, "height": 1024, "pie": 0.545 }
+}

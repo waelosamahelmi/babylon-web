@@ -1,0 +1,13 @@
+---
+import Layout from "@/components/Layout.astro";
+import Counter from "@/components/Counter.astro";
+import Places from "@/components/Places.astro";
+import { useText, type Lang } from "@/lib/i18n";
+const { lang } = Astro.props as { lang: Lang };
+const t = useText(lang);
+---
+<Layout lang={lang} page="points" title={t("Ruokapisteet | Ravintola Babylon", "Food points | Ravintola Babylon", "نقاط البيع | رافينتولا بابلون")}
+  description={t("Babylonin ruokapisteet K-Citymarketeissa, Prismoissa ja muissa kaupoissa.", "Babylon food points in K-Citymarkets, Prismas and other stores.", "نقاط بيع بابلون في المتاجر الفنلندية.")}>
+  <Counter lang={lang} page />
+  <Places lang={lang} />
+</Layout>

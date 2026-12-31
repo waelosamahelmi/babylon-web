@@ -1,0 +1,45 @@
+---
+import Layout from "@/components/Layout.astro";
+import Stage from "@/components/Stage.astro";
+import Dishes from "@/components/Dishes.astro";
+import Counter from "@/components/Counter.astro";
+import Shelf from "@/components/Shelf.astro";
+import Places from "@/components/Places.astro";
+import Banquet from "@/components/Banquet.astro";
+import OrderCta from "@/components/OrderCta.astro";
+import { pathOf, useText, type Lang } from "@/lib/i18n";
+const { lang } = Astro.props as { lang: Lang };
+const t = useText(lang);
+---
+<Layout lang={lang} page="home" overlay
+  title={t("Ravintola Babylon | Pizza, kebab ja lounas, Lahti, Kouvola ja Tampere", "Ravintola Babylon | Pizza, kebab and lunch in Lahti, Kouvola and Tampere", "رافينتولا بابلون | بيتزا وكباب وغداء في لاهتي وكوفولا وتامبيري")}
+  description={t("Lähi-idän makuja, pizzaa, kebabia ja lounasta. Ravintolat Lahdessa, Kouvolassa ja Tampereen seudulla, ruokapisteitä K-Citymarketeissa ja Prismoissa. Tarjoilut juhliin.", "Middle Eastern flavours, pizza, kebab and lunch. Restaurants in Lahti, Kouvola and the Tampere area, food points in K-Citymarkets and Prismas, catering for parties.", "نكهات شرقية وبيتزا وكباب وغداء. مطاعم في لاهتي وكوفولا ومنطقة تامبيري ونقاط بيع في المتاجر وتجهيز للحفلات.")}>
+  <Fragment slot="head">
+    <link rel="preload" as="image" href="/film/poster-l.webp" media="(min-aspect-ratio: 4/5)" />
+    <link rel="preload" as="image" href="/film/poster-p.webp" media="(max-aspect-ratio: 4/5)" />
+  </Fragment>
+  <Stage lang={lang} />
+  <section class="grill band"><div class="wrap"><Dishes lang={lang} headings="h2" /></div></section>
+  <Counter lang={lang} />
+  <Shelf lang={lang} />
+  <Places lang={lang} />
+  <section class="lunch band">
+    <div class="wrap">
+      <h2 class="t2" data-rise>{t("Lounas kuuluu arkeen", "Lunch, every working day", "غداء كل يوم عمل")}</h2>
+      <div data-rise>
+        <p class="lead">{t("Tampereen ja Kouvolan ravintoloissamme on lounas, jonka lista vaihtuu viikoittain.", "Our Tampere and Kouvola restaurants serve lunch, with a menu that changes every week.", "يقدّم مطعمانا في تامبيري وكوفولا الغداء بقائمة تتغير كل أسبوع.")}</p>
+        <a class="btn line" href={pathOf(lang, "lunch")}>{t("Tämän viikon lista", "This week’s menu", "قائمة هذا الأسبوع")}</a>
+      </div>
+    </div>
+  </section>
+  <Banquet lang={lang} />
+  <OrderCta lang={lang} />
+</Layout>
+<style>
+  .grill { background: var(--brick); background-image: radial-gradient(120% 60% at 80% 0, #7d1c20, transparent 70%), linear-gradient(var(--brick), var(--brick-deep)); }
+  .lunch { background: var(--gold); color: #2a180c; }
+  .lunch .wrap { display: grid; gap: 1.6rem 5rem; }
+  .lunch .btn { margin-block-start: 1.6rem; }
+  .lunch .btn:hover { background: #2a180c; color: var(--gold-pale); border-color: #2a180c; }
+  @media (min-width: 64rem) { .lunch .wrap { grid-template-columns: 1.4fr 1fr; align-items: end; } }
+</style>

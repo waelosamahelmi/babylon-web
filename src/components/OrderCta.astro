@@ -1,0 +1,32 @@
+---
+import { useText, type Lang } from "@/lib/i18n";
+import { LAHTI, ORDER_URL } from "@/data/places";
+import { phone } from "@/lib/format";
+const { lang } = Astro.props as { lang: Lang };
+const t = useText(lang);
+---
+<section class="cta">
+  <picture class="pic"><source media="(max-aspect-ratio: 4/5)" srcset="/film/poster-p.webp" /><img src="/film/poster-l.webp" alt="" width="1280" height="720" loading="lazy" data-drift /></picture>
+  <div class="wrap">
+    <h2 class="t1" data-rise>{t("Nälkä Lahdessa?", "Hungry in Lahti?", "جائع في لاهتي؟")}</h2>
+    <div data-rise>
+      <p class="status" data-status="lahti"></p>
+      <p class="lead">{t("Verkkotilaus on käytössä Lahdessa. Muissa ravintoloissa palvelemme paikan päällä ja puhelimitse.", "Online ordering is available in Lahti. Our other restaurants serve you on site and by phone.", "الطلب عبر الإنترنت متاح في لاهتي. وفي مطاعمنا الأخرى نخدمكم في المكان وبالهاتف.")}</p>
+      <div class="row">
+        <a class="btn gold" href={ORDER_URL} target="_blank" rel="noopener">{t("Tilaa verkossa", "Order online", "اطلب أونلاين")}</a>
+        <a class="btn line num" href={`tel:${LAHTI.phone}`}><span dir="ltr">{phone(LAHTI.phone)}</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .cta { position: relative; min-height: 100svh; display: flex; align-items: flex-end; overflow: hidden; }
+  .pic { position: absolute; inset: 0; }
+  .pic img { width: 100%; height: 100%; object-fit: cover; }
+  .pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--night) 2%, rgb(18 11 8 / .7) 34%, transparent 64%); }
+  .wrap { position: relative; display: grid; gap: 1.6rem 5rem; padding-block: 45svh clamp(3rem, 7svh, 5.5rem); }
+  .status { font-weight: 600; font-size: 1.15rem; color: #e8b7a6; margin-block-end: .6rem; }
+  .status:global(.is-open) { color: #c6d68a; }
+  .row { margin-block-start: 1.6rem; }
+  @media (min-width: 64rem) { .wrap { grid-template-columns: 1.4fr 1fr; align-items: end; } }
+</style>

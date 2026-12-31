@@ -1,0 +1,73 @@
+---
+import Layout from "@/components/Layout.astro";
+import PageHead from "@/components/PageHead.astro";
+import { EMAIL, LAHTI } from "@/data/places";
+import { phone } from "@/lib/format";
+import { useText, type Lang } from "@/lib/i18n";
+const { lang } = Astro.props as { lang: Lang };
+const t = useText(lang);
+// value = the Finnish word the kitchen reads in the message
+const wishes: [string, string][] = [["Pizzat", t("Pizzat", "Pizzas", "بيتزا")], ["Kebab ja kana", t("Kebab ja kana", "Kebab and chicken", "كباب ودجاج")], ["Sipit", t("Sipit", "Wings", "أجنحة")], ["Buffet", t("Buffet", "Buffet", "بوفيه")], ["Kasvisruoka", t("Kasvisruoka", "Vegetarian", "أطباق نباتية")]];
+const kinds: [string, string][] = [["Syntymäpäivät", t("Syntymäpäivät", "Birthday", "عيد ميلاد")], ["Valmistujaiset", t("Valmistujaiset", "Graduation", "تخرّج")], ["Yritystilaisuus", t("Yritystilaisuus", "Company event", "مناسبة شركة")], ["Häät", t("Häät", "Wedding", "زفاف")], ["Muu juhla", t("Muu juhla", "Something else", "مناسبة أخرى")]];
+---
+<Layout lang={lang} page="catering" title={t("Juhlat ja tarjoilut | Ravintola Babylon", "Catering | Ravintola Babylon", "تجهيز الحفلات | رافينتولا بابلون")}
+  description={t("Ruoat syntymäpäiville, valmistujaisiin ja yritystilaisuuksiin. Pyydä tarjous.", "Food for birthdays, graduations and company events. Ask for a quote.", "طعام لأعياد الميلاد والتخرّج ومناسبات الشركات. اطلب عرض سعر.")}>
+  <PageHead title={t("Juhlat", "Catering", "الحفلات")} image="/film/hall.webp" position="70% 60%"><p class="lead">{t("Teemme ruokaa syntymäpäiville, valmistujaisiin ja yritysten tilaisuuksiin. Tarjous lasketaan vierasmäärän mukaan.", "We cook for birthdays, graduations and company events, with a quote based on your headcount.", "نحضّر الطعام لأعياد الميلاد والتخرّج ومناسبات الشركات، مع عرض حسب عدد الضيوف.")}</p></PageHead>
+  <section class="wrap band">
+    <form data-quote data-to={EMAIL}>
+      <div class="full">
+        <label for="guests"><span class="t2">{t("Vieraita", "Guests", "الضيوف")}</span><output for="guests" class="t1 num" data-count>30</output></label>
+        <input id="guests" name="guests" type="range" min="10" max="200" step="5" value="30" />
+      </div>
+      <fieldset class="full"><legend>{t("Mitä tarjotaan?", "What should we serve?", "ماذا نقدّم؟")}</legend>
+        <div class="chips">{wishes.map(([v, label], i) => <label><input type="checkbox" name="wish" value={v} checked={i === 0} /><span>{label}</span></label>)}</div>
+      </fieldset>
+      <label>{t("Tilaisuus", "Occasion", "المناسبة")}<select name="kind">{kinds.map(([v, label]) => <option value={v}>{label}</option>)}</select></label>
+      <label>{t("Päivä", "Date", "التاريخ")}<input name="date" type="date" /></label>
+      <label>{t("Nimi", "Name", "الاسم")}<input name="name" required autocomplete="name" /></label>
+      <label>{t("Puhelin", "Phone", "الهاتف")}<input name="phone" type="tel" required autocomplete="tel" /></label>
+      <label class="full">{t("Lisätiedot ja allergiat", "Details and allergies", "تفاصيل وحساسية")}<textarea name="more" rows="4"></textarea></label>
+      <div class="full send">
+        <button class="btn gold">{t("Avaa valmis sähköposti", "Open the ready-made email", "افتح البريد الجاهز")}</button>
+        <p role="status" data-note data-done={t(`Sähköpostisi pitäisi olla auki. Jos ei ole, kirjoita osoitteeseen ${EMAIL}.`, `Your email app should be open. If it isn’t, write to ${EMAIL}.`, `يفترض أن يكون بريدك مفتوحاً. إن لم يُفتح فاكتب إلى ${EMAIL}.`)}>{t("Viesti avautuu omaan sähköpostiisi, ja lähetät sen itse.", "The message opens in your own email app and you send it yourself.", "تُفتح الرسالة في بريدك وترسلها بنفسك.")}</p>
+        <p>{t("Mieluummin puhelimitse?", "Rather call?", "تفضّل الهاتف؟")} <a class="link num" dir="ltr" href={`tel:${LAHTI.phone}`}>{phone(LAHTI.phone)}</a></p>
+      </div>
+    </form>
+  </section>
+</Layout>
+<script>
+  const form = document.querySelector<HTMLFormElement>("[data-quote]");
+  if (form) {
+    const count = form.querySelector<HTMLOutputElement>("[data-count]")!;
+    const range = form.querySelector<HTMLInputElement>("#guests")!;
+    const sync = () => { count.value = range.value + (range.value === range.max ? "+" : ""); };
+    range.addEventListener("input", sync);
+    sync();
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const get = (k: string) => String(data.get(k) ?? "").trim();
+      const more = get("more");
+      const lines = ["Hei!", "", "Haluaisin tarjouksen juhlatarjoilusta.", "", `Tilaisuus: ${get("kind")}`, `Päivä: ${get("date") || "avoin"}`, `Vieraita: noin ${count.value}`, `Toiveet: ${data.getAll("wish").join(", ") || "avoin"}`, ...(more ? [`Lisätiedot: ${more}`] : []), "", get("name"), get("phone")];
+      location.href = `mailto:${form.dataset["to"]}?subject=${encodeURIComponent(`Tarjouspyyntö: ${get("kind")}, ${count.value} vierasta`)}&body=${encodeURIComponent(lines.join("\r\n"))}`;
+      const note = form.querySelector<HTMLElement>("[data-note]")!;
+      note.textContent = note.dataset["done"]!;
+    });
+  }
+</script>
+<style>
+  form { display: grid; gap: 2rem 2.5rem; max-width: 62rem; }
+  form > label, legend { font-weight: 600; }
+  [for="guests"] { display: flex; align-items: baseline; justify-content: space-between; gap: 2rem; }
+  output { color: var(--gold-pale); font-family: var(--display); font-weight: 700; }
+  input[type="range"] { width: 100%; height: 2.6rem; margin-block-start: 1rem; accent-color: var(--gold); cursor: pointer; }
+  .chips { display: flex; flex-wrap: wrap; gap: .6rem; margin-block-start: .9rem; }
+  .chips input { position: absolute; opacity: 0; }
+  .chips span { display: flex; align-items: center; min-height: 3.1rem; padding: .5rem 1.4rem; border: 1.5px solid rgb(248 236 212 / .5); border-radius: 1.5rem 1.5rem .25rem .25rem; font-weight: 600; cursor: pointer; transition: background-color .25s, color .25s; }
+  .chips span:hover { border-color: var(--gold); }
+  .chips input:checked + span { background: var(--gold); border-color: var(--gold); color: var(--night); }
+  .chips input:focus-visible + span { outline: 3px solid var(--gold-pale); outline-offset: 3px; }
+  :is(input:not([type="range"], [type="checkbox"]), select, textarea) { display: block; width: 100%; min-height: 3.4rem; margin-block-start: .6rem; padding: .8rem 1rem; background: var(--wood); border: 1.5px solid #8f7450; border-radius: .4rem; color: var(--cream); font-weight: 400; }
+  .send p { margin-block-start: 1rem; }
+  @media (min-width: 44rem) { form { grid-template-columns: 1fr 1fr; } .full { grid-column: 1 / -1; } }
+</style>

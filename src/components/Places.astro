@@ -1,0 +1,98 @@
+---
+import { useText, type Lang } from "@/lib/i18n";
+import { FOOD_POINTS } from "@/data/places";
+import { MAP, landPath, towns } from "@/lib/map";
+import { mapsUrl } from "@/lib/format";
+interface Props { lang: Lang; level?: "h1" | "h2" }
+const { lang, level: H = "h2" } = Astro.props;
+const t = useText(lang);
+const cities = towns.filter((x) => x.points > 0);
+const label: Record<string, [number, number, "start" | "middle" | "end"]> = { Lahti: [-30, 8, "end"], "Ylöjärvi": [-14, -14, "end"], Tampere: [26, 8, "start"], Heinola: [22, 2, "start"], Kouvola: [24, 8, "start"], Mikkeli: [0, -26, "middle"], Kerava: [24, 8, "start"] };
+---
+<section class="places band">
+  <div class="wrap">
+    <H class="t2" data-rise>{t("Babylon kauppareissulla", "Babylon on your grocery run", "بابلون في طريقك إلى السوق")}</H>
+    <p class="lead intro" data-rise>{t(`Ruokaamme saa ${FOOD_POINTS.length} ruokapisteestä ${cities.length} paikkakunnalla. Valikoima ja aukioloajat vaihtelevat kaupan mukaan.`, `Find our food at ${FOOD_POINTS.length} points in ${cities.length} towns. Selection and hours vary by store.`, `طعامنا متوفر في ${FOOD_POINTS.length} نقطة بيع في ${cities.length} مدن. تختلف التشكيلة والساعات حسب المتجر.`)}</p>
+    <div class="grid" data-places>
+      <svg viewBox={`0 0 ${MAP.width} ${MAP.height}`} direction="ltr" role="group" aria-label={t("Kartta", "Map", "الخريطة")} data-rise>
+        <defs>
+          <radialGradient id="fade" cx="50%" cy="48%" r="50%"><stop offset="45%" stop-color="#fff" /><stop offset="100%" stop-color="#fff" stop-opacity="0" /></radialGradient>
+          <mask id="edge"><rect x="-20" y="-20" width={MAP.width + 40} height={MAP.height + 40} fill="url(#fade)" /></mask>
+        </defs>
+        <g mask="url(#edge)"><path d={landPath} class="land" /></g>
+        {towns.map((c) => {
+          const [dx, dy, anchor] = label[c.name] ?? [20, 6, "start"];
+          const r = c.points ? 13 + c.points * 2.2 : 5;
+          return (
+            <g class:list={["town", { on: c.name === "Lahti", minor: !c.points }]} data-town={c.points ? c.name : undefined} transform={`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})`} {...(c.points ? { role: "button", tabindex: 0, "aria-label": `${c.name}: ${c.points}` } : {})}>
+              <circle r={r + 16} class="hit" />
+              <circle r={r} class="dot" />
+              {c.points > 0 && <text class="count" y="6" text-anchor="middle">{c.points}</text>}
+              <text class="label" x={dx} y={dy} text-anchor={anchor}>{c.name}</text>
+            </g>
+          );
+        })}
+      </svg>
+      <div class="lists" data-rise>
+        <div class="tabs">{cities.map((c, i) => <button type="button" data-tab={c.name} aria-pressed={i === 0 ? "true" : "false"}>{c.name}</button>)}</div>
+        {cities.map((c, i) => (
+          <div data-list={c.name} class:list={{ on: i === 0 }}>
+            <h3 class="t3">{c.name}</h3>
+            <ul>
+              {FOOD_POINTS.filter((p) => p.city === c.name).map((p) => (
+                <li><a href={mapsUrl(`${p.name}, ${p.address}, ${p.postal} ${p.city}`)} target="_blank" rel="noopener"><span><b>{p.name}</b>{p.address}, {p.postal} {p.city}</span><span class="link">{t("Kartta", "Map", "الخريطة")}</span></a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>("[data-places]");
+  if (root) {
+    root.classList.add("live");
+    const select = (city: string) => {
+      root.querySelectorAll<HTMLElement>("[data-list]").forEach((el) => el.classList.toggle("on", el.dataset["list"] === city));
+      root.querySelectorAll<HTMLElement>("[data-tab]").forEach((el) => el.setAttribute("aria-pressed", String(el.dataset["tab"] === city)));
+      root.querySelectorAll<SVGGElement>("[data-town]").forEach((el) => el.classList.toggle("on", el.dataset["town"] === city));
+    };
+    root.querySelectorAll<HTMLElement>("[data-tab]").forEach((b) => b.addEventListener("click", () => select(b.dataset["tab"]!)));
+    root.querySelectorAll<SVGGElement>("[data-town]").forEach((g) => {
+      g.addEventListener("click", () => select(g.dataset["town"]!));
+      g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(g.dataset["town"]!); } });
+    });
+  }
+</script>
+<style>
+  .places { background: var(--dusk); background-image: linear-gradient(200deg, #232c49, #3c3d60 45%, #7a5264 100%); overflow: hidden; }
+  .intro { max-width: 40rem; margin-block-start: 1.6rem; }
+  .grid { display: grid; gap: 2.5rem clamp(2rem, 5vw, 5rem); margin-block-start: 2.5rem; align-items: start; }
+  svg { width: 100%; overflow: visible; }
+  .land { fill: rgb(248 236 212 / .09); stroke: rgb(248 236 212 / .4); stroke-width: 1.4; }
+  .town[data-town] { cursor: pointer; }
+  .hit { fill: transparent; }
+  .dot { fill: #2a2344; stroke: var(--gold); stroke-width: 2.5; transition: fill .3s; }
+  .count { font: 600 17px var(--body); fill: var(--gold-pale); }
+  .label { font: 700 26px var(--display); fill: var(--cream); }
+  .minor .dot { fill: var(--gold); }
+  .minor .label { font-size: 19px; }
+  .town.on .dot { fill: var(--gold); }
+  .town.on .count { fill: var(--night); }
+  .town.on .label { fill: var(--gold-pale); }
+  .town:focus-visible { outline: none; }
+  .town:focus-visible .dot { stroke: #fff; stroke-width: 5; }
+  .tabs { display: none; flex-wrap: wrap; gap: .5rem; }
+  .live .tabs { display: flex; }
+  .tabs button { min-height: 2.9rem; padding: .5rem 1.1rem; border: 1.5px solid rgb(248 236 212 / .5); border-radius: 1.5rem 1.5rem .25rem .25rem; font-weight: 600; transition: background-color .25s, color .25s; }
+  .tabs button:hover { border-color: var(--gold); }
+  .tabs [aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--night); }
+  .live [data-list] { display: none; }
+  .live [data-list].on { display: block; }
+  .live [data-list] h3 { position: absolute; clip-path: inset(50%); }
+  [data-list] { margin-block-start: 1.4rem; }
+  li a { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; padding-block: 1rem; border-block-end: 1px solid rgb(248 236 212 / .28); }
+  b { display: block; font: 700 clamp(1.3rem, 1.8vw, 1.65rem)/1.2 var(--display); margin-block-end: .2rem; }
+  @media (min-width: 64rem) { .grid { grid-template-columns: 1.25fr 1fr; } }
+</style>

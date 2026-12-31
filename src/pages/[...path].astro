@@ -1,0 +1,25 @@
+---
+import type { GetStaticPaths } from "astro";
+import { LANGS, PAGES, pathOf, type Lang, type Page } from "@/lib/i18n";
+import Home from "@/views/Home.astro";
+import Menu from "@/views/Menu.astro";
+import Products from "@/views/Products.astro";
+import Lunch from "@/views/Lunch.astro";
+import Points from "@/views/Points.astro";
+import Catering from "@/views/Catering.astro";
+import Houses from "@/views/Houses.astro";
+import About from "@/views/About.astro";
+import Privacy from "@/views/Privacy.astro";
+
+export const getStaticPaths = (() =>
+  LANGS.flatMap((lang) =>
+    (Object.keys(PAGES) as Page[]).map((page) => ({
+      params: { path: pathOf(lang, page).replace(/^\/|\/$/g, "") || undefined },
+      props: { lang, page },
+    })),
+  )) satisfies GetStaticPaths;
+
+const { lang, page } = Astro.props as { lang: Lang; page: Page };
+const View = { home: Home, menu: Menu, products: Products, lunch: Lunch, points: Points, catering: Catering, houses: Houses, about: About, privacy: Privacy }[page];
+---
+<View lang={lang} />

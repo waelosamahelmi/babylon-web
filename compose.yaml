@@ -1,0 +1,15 @@
+services:
+  babylon:
+    build:
+      context: .
+      args:
+        PUBLIC_SUPABASE_URL: ${PUBLIC_SUPABASE_URL:-}
+        PUBLIC_SUPABASE_ANON_KEY: ${PUBLIC_SUPABASE_ANON_KEY:-}
+    image: babylon-web:latest
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp, /config, /data]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # Local only: the server's own web server (nginx, Caddy, Traefik) puts it on the internet
+    ports: ["127.0.0.1:${PORT:-8087}:8080"]

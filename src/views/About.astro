@@ -1,0 +1,26 @@
+---
+import Layout from "@/components/Layout.astro";
+import PageHead from "@/components/PageHead.astro";
+import OrderCta from "@/components/OrderCta.astro";
+import { useText, type Lang } from "@/lib/i18n";
+const { lang } = Astro.props as { lang: Lang };
+const t = useText(lang);
+---
+<Layout lang={lang} page="about" title={t("Meistä | Ravintola Babylon", "About | Ravintola Babylon", "من نحن | رافينتولا بابلون")}
+  description={t("Ravintola Babylon tuo Lähi-idän ruokakulttuurin Suomeen.", "Ravintola Babylon brings Middle Eastern food culture to Finland.", "رافينتولا بابلون يقدّم ثقافة الطعام الشرقي في فنلندا.")}>
+  <PageHead title={t("Meistä", "About us", "من نحن")} image="/film/hall.webp" position="60% 50%" />
+  <section class="wrap band">
+    <p class="big" data-rise>{t("Ravintola Babylon perustettiin tuomaan autenttista Lähi-idän ruokakulttuuria Suomeen.", "Ravintola Babylon was founded to bring authentic Middle Eastern food culture to Finland.", "تأسس مطعم بابلون ليقدّم ثقافة الطعام الشرق أوسطي الأصيلة في فنلندا.")}</p>
+    <div class="cols">
+      <p class="lead" data-rise>{t("Käytämme perinteisiä reseptejä ja laadukkaita raaka-aineita. Kokemuksemme keittiössä ulottuu sukupolvien taakse, ja olemme ylpeitä voidessamme jakaa kulttuurimme ruokaperinnön kanssasi.", "We use traditional recipes and good ingredients. Our kitchen experience goes back generations, and we are proud to share our food heritage with you.", "نستخدم وصفات تقليدية ومكونات جيدة. خبرتنا في المطبخ تمتد لأجيال، ونفخر بمشاركة تراثنا معكم.")}</p>
+      <p class="lead" data-rise>{t("Haluamme, että jokainen vieras tuntee olonsa tervetulleeksi. Siksi portti on auki ja pöytä katettu, tulitpa syömään, hakemaan mukaan tai viettämään juhlia.", "We want every guest to feel welcome. That’s why the gate is open and the table is set, whether you come to eat, to take away or to celebrate.", "نريد أن يشعر كل ضيف بأنه مرحّب به. لذلك البوابة مفتوحة والمائدة جاهزة، سواء جئت للأكل أو للطلب الخارجي أو للاحتفال.")}</p>
+    </div>
+  </section>
+  <OrderCta lang={lang} />
+</Layout>
+<style>
+  .big { font: 700 clamp(2rem, 5vw, 4.6rem)/1.04 var(--display); letter-spacing: -.02em; max-width: 20ch; }
+  :lang(ar) .big { line-height: 1.35; letter-spacing: 0; }
+  .cols { display: grid; gap: 2rem 5rem; margin-block-start: clamp(2.5rem, 5vw, 5rem); }
+  @media (min-width: 56rem) { .cols { grid-template-columns: 1fr 1fr; margin-inline-start: 16%; } }
+</style>

@@ -1,0 +1,14 @@
+---
+import Layout from "@/components/Layout.astro";
+import PageHead from "@/components/PageHead.astro";
+import Houses from "@/components/Houses.astro";
+import { EMAIL } from "@/data/places";
+import { useText, type Lang } from "@/lib/i18n";
+const { lang } = Astro.props as { lang: Lang };
+const t = useText(lang);
+---
+<Layout lang={lang} page="houses" title={t("Ravintolat ja yhteystiedot | Ravintola Babylon", "Restaurants and contact | Ravintola Babylon", "المطاعم والتواصل | رافينتولا بابلون")}
+  description={t("Aukioloajat, osoitteet ja puhelinnumerot: Lahti, Tampere ja Kouvola.", "Opening hours, addresses and phone numbers: Lahti, Tampere and Kouvola.", "ساعات العمل والعناوين والهواتف: لاهتي وتامبيري وكوفولا.")}>
+  <PageHead title={t("Ravintolat", "Restaurants", "المطاعم")} image="/film/gate.webp" position="50% 40%"><p class="lead"><a class="link" href={`mailto:${EMAIL}`}>{EMAIL}</a></p></PageHead>
+  <Houses lang={lang} />
+</Layout>

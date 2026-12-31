@@ -1,0 +1,48 @@
+---
+import { pick, useText, type Lang } from "@/lib/i18n";
+import { DISH_GROUPS, DOUBLE_MEAT } from "@/data/menu";
+import { euro } from "@/lib/format";
+interface Props { lang: Lang; headings?: "h2" | "h3" }
+const { lang, headings: H = "h3" } = Astro.props;
+const t = useText(lang);
+const art: Record<string, [string, number, number]> = { kebab: ["rulla", 303, 283], sipit: ["sipit", 640, 508], burgerit: ["ranskalaiset", 640, 555] };
+---
+<div class="dishes">
+  {DISH_GROUPS.map((g) => {
+    const a = art[g.id];
+    return (
+      <section class={g.id} data-rise>
+        <header>
+          <H class="t2">{pick(lang, g.title)}</H>
+          {a && <img src={`/img/${a[0]}.webp`} alt="" width={a[1]} height={a[2]} loading="lazy" />}
+        </header>
+        <ul>
+          {g.items.map((d) => (
+            <li>
+              <div><p class="name">{pick(lang, d.name)}</p><p class="desc">{pick(lang, d.desc)}</p></div>
+              <p class="num price">{euro(d.price)}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  })}
+  <p class="more" data-rise>{t(`Tuplaliha mihin tahansa annokseen +${euro(DOUBLE_MEAT)}.`, `Double meat on any dish +${euro(DOUBLE_MEAT)}.`, `لحم مضاعف مع أي طبق +${euro(DOUBLE_MEAT)}.`)}</p>
+</div>
+<style>
+  .dishes { display: grid; gap: clamp(3.5rem, 7vw, 6rem) clamp(3rem, 7vw, 8rem); }
+  header { position: relative; display: flex; align-items: flex-end; min-height: clamp(8rem, 14vw, 13rem); padding-block-end: 1.4rem; }
+  header img { position: absolute; inset-inline-end: 0; inset-block-end: .4rem; width: clamp(9.5rem, 17vw, 16rem); filter: drop-shadow(0 1.4rem 1.6rem rgb(0 0 0 / .45)); transition: transform .9s var(--ease); }
+  .kebab header img { width: clamp(8.5rem, 14vw, 12.5rem); }
+  section:hover header img { transform: translateY(-.8rem) rotate(-4deg); }
+  .t2 { max-width: 60%; position: relative; z-index: 1; }
+  li { display: flex; align-items: baseline; justify-content: space-between; gap: 1.5rem; padding-block: 1.05rem; border-block-start: 1px solid rgb(248 236 212 / .28); }
+  .name { font: 700 clamp(1.3rem, 1.7vw, 1.6rem)/1.2 var(--display); }
+  .desc { margin-block-start: .25rem; color: #efd9c0; font-weight: 300; line-height: 1.45; }
+  .price { flex: none; font: 700 clamp(1.3rem, 1.7vw, 1.6rem)/1.2 var(--display); color: var(--gold-pale); }
+  .more { font: 700 clamp(1.4rem, 2vw, 1.9rem)/1.2 var(--display); color: var(--gold-pale); }
+  @media (min-width: 64rem) {
+    .dishes { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto; }
+    .kebab { grid-row: 1 / 4; }
+  }
+</style>

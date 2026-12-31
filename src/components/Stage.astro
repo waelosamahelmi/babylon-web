@@ -1,0 +1,143 @@
+---
+/**
+ * The opening: one camera move from the gardens to the table (film frames on a canvas),
+ * which lands on a pizza that turns into the live pizza menu.
+ * Without JavaScript, or with reduced motion, it is a still picture followed by a plain list.
+ */
+import { pathOf, pick, useText, type Lang } from "@/lib/i18n";
+import { ORDER_URL, FOOD_POINTS } from "@/data/places";
+import { PIZZAS } from "@/data/menu";
+import { euro } from "@/lib/format";
+const { lang } = Astro.props as { lang: Lang };
+const t = useText(lang);
+// The film ends on the Babylon pizza, so the line-up starts there
+const list = [...PIZZAS.slice(-1), ...PIZZAS.slice(0, -1)];
+const n = FOOD_POINTS.length;
+---
+<section class="stage" data-stage style={`--n:${list.length}`}>
+  <div class="view">
+    <picture class="poster">
+      <source media="(max-aspect-ratio: 4/5)" srcset="/film/poster-p.webp" />
+      <img src="/film/poster-l.webp" alt="" width="1280" height="720" fetchpriority="high" />
+    </picture>
+    <canvas data-film aria-hidden="true"></canvas>
+    <picture class="plate" data-plate>
+      <source media="(max-aspect-ratio: 4/5)" srcset="/film/plate-p.webp" />
+      <img src="/film/plate-l.webp" alt="" width="1920" height="1080" loading="lazy" />
+    </picture>
+    <div class="shade" aria-hidden="true" data-shade></div>
+
+    <div class="cap hero" data-cap="-1,0.02,0.11">
+      <div class="wrap">
+        <h1 class="t1">{t("Astu Babyloniin", "Step into Babylon", "ادخل بابل")}</h1>
+        <div class="side">
+          <p class="lead">{t("Lähi-idän makuja, pizzaa ja kebabia Lahdessa, Kouvolassa ja Tampereen seudulla.", "Middle Eastern flavours, pizza and kebab in Lahti, Kouvola and the Tampere area.", "نكهات شرقية وبيتزا وكباب في لاهتي وكوفولا ومنطقة تامبيري.")}</p>
+          <div class="row">
+            <a class="btn gold" href={ORDER_URL} target="_blank" rel="noopener">{t("Tilaa Lahdesta", "Order in Lahti", "اطلب من لاهتي")}</a>
+            <a class="btn line" href={pathOf(lang, "menu")}>{t("Katso menu", "See the menu", "شاهد القائمة")}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cap mid" data-cap="0.24,0.31,0.4">
+      <div class="wrap"><p class="t2">{t("Portti on auki", "The gate is open", "البوابة مفتوحة")}</p></div>
+    </div>
+    <div class="cap mid" data-cap="0.53,0.58,0.67">
+      <div class="wrap">
+        <p class="t2">{t("Pöytä on katettu", "The table is set", "المائدة جاهزة")}</p>
+        <p class="lead">{t("Perinteisiä reseptejä ja laadukkaita raaka-aineita. Kokemuksemme keittiössä ulottuu sukupolvien taakse.", "Traditional recipes and good ingredients, with kitchen know-how that goes back generations.", "وصفات تقليدية ومكونات جيدة وخبرة في المطبخ تمتد لأجيال.")}</p>
+      </div>
+    </div>
+    <div class="cap mid" data-cap="0.74,0.79,0.87">
+      <div class="wrap"><p class="t2">{t("Ota paikkasi", "Take your seat", "خذ مكانك")}</p></div>
+    </div>
+
+    <div class="pizzas" id="pizzat" data-pizzas>
+      <div class="wrap head" data-head><h2 class="t3">{t("Kymmenen pizzaa", "Ten pizzas", "عشر بيتزات")}</h2></div>
+      <ol>
+        {list.map((p, i) => (
+          <li data-pizza={i}>
+            <img class="pie" src={`/img/${p.img}.webp`} alt="" width="720" height="720" loading={i < 2 ? "eager" : "lazy"} />
+            <div class="wrap"><div class="copy">
+              <h3 class="t2">{p.name}</h3>
+              <p class="lead">{pick(lang, p.desc)}</p>
+              <dl class="num">
+                <div><dt>{t("Normaali", "Regular", "عادي")}</dt><dd>{euro(p.norm)}</dd></div>
+                <div><dt>{t("Perhe", "Family", "عائلي")}</dt><dd>{euro(p.perhe)}</dd></div>
+              </dl>
+            </div></div>
+          </li>
+        ))}
+      </ol>
+      <div class="wrap pick" data-pick>
+        <div class="thumbs">
+          {list.map((p, i) => <button type="button" data-go={i} aria-label={p.name}><img src={`/img/${p.img}.webp`} alt="" width="720" height="720" loading="lazy" /></button>)}
+        </div>
+        <a class="link" href={pathOf(lang, "menu")}>{t("Koko menu", "Full menu", "القائمة الكاملة")}</a>
+      </div>
+    </div>
+  </div>
+  <p class="sr">{t(`Lisäksi ${n} ruokapistettä kaupoissa.`, `Plus ${n} food points in supermarkets.`, `إضافة إلى ${n} نقطة بيع في المتاجر.`)}</p>
+</section>
+
+<script>import "@/scripts/stage";</script>
+
+<style>
+  /* ---------- still version ---------- */
+  .stage { position: relative; background: var(--night); }
+  .view { position: relative; }
+  .poster img { width: 100%; height: 100svh; object-fit: cover; }
+  canvas, .plate, .mid, .pick, .head { display: none; }
+  .shade { position: absolute; inset: 0 0 auto; height: 100svh; background: linear-gradient(to top, #1d0f08, #8a5638 30%, #fff 56%); mix-blend-mode: multiply; }
+  .hero { position: absolute; inset: 0 0 auto; height: 100svh; display: flex; align-items: flex-end; padding-block-end: clamp(2rem, 5svh, 4rem); }
+  .hero .wrap { display: grid; gap: 1.4rem 4rem; }
+  .side { max-width: 34rem; }
+  .side .row { margin-block-start: 1.5rem; }
+  @media (min-width: 64rem) { .hero .wrap { grid-template-columns: 1fr minmax(24rem, 31rem); align-items: end; } }
+  ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 3rem 2rem; padding: 4rem var(--gutter); }
+  li .wrap { padding: 0; margin-block-start: 1.2rem; }
+  li .t2 { font-size: 2rem; }
+  dl { display: flex; gap: 2.2rem; margin-block-start: 1.1rem; }
+  dt { color: #d9c39c; }
+  dd { font: 700 clamp(1.6rem, 2.4vw, 2.3rem)/1.1 var(--display); color: var(--gold-pale); white-space: nowrap; }
+
+  /* ---------- scroll version ---------- */
+  :global(.motion) .stage { height: calc(620svh + var(--n) * 46svh + 100svh); }
+  :global(.motion) .view { position: sticky; inset-block-start: 0; height: 100svh; overflow: hidden; contain: paint; }
+  :global(.motion) .poster img, :global(.motion) canvas, :global(.motion) .plate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  :global(.motion) canvas { display: block; }
+  :global(.motion) .plate { display: block; opacity: 0; }
+  :global(.motion) .shade { height: 100%; background: linear-gradient(to top, #1d0f08, #8a5638 28%, #fff 54%); }
+  :global(.motion) .cap { position: absolute; inset: 0; height: auto; display: flex; align-items: flex-end; padding-block-end: clamp(2rem, 6svh, 4.5rem); will-change: opacity, transform; }
+  :global(.motion) .mid { visibility: hidden; text-align: center; }
+  .mid .wrap { display: grid; justify-items: center; gap: 1.1rem; }
+  .mid .t2 { font-family: var(--display); font-weight: 700; }
+  .mid .lead { max-width: 36rem; }
+
+  :global(.motion) .pizzas { position: absolute; inset: 0; visibility: hidden; }
+  :global(.motion) .pizzas ol { display: block; padding: 0; }
+  :global(.motion) li { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+  :global(.motion) .pie { position: absolute; left: 50%; top: 50%; width: var(--pie, 60vh); height: var(--pie, 60vh); margin: calc(var(--pie, 60vh) / -2) 0 0 calc(var(--pie, 60vh) / -2); filter: drop-shadow(0 .5rem .6rem rgb(0 0 0 / .55)) drop-shadow(0 2rem 2.4rem rgb(0 0 0 / .45)); will-change: transform; }
+  :global(.motion) li .wrap { position: absolute; inset: 0; margin: auto; padding-inline: var(--gutter); display: flex; align-items: center; }
+  :global(.motion) .copy { width: min(100%, 27rem); }
+  :global(.motion) .copy .t2 { font-size: clamp(2.5rem, 5vw, 5rem); }
+  :global(.motion) .copy .lead { margin-block-start: 1.1rem; }
+  :global(.motion) .head { display: block; position: absolute; inset-block-start: calc(var(--bar) + 2.5svh); inset-inline: 0; color: var(--gold-pale); }
+  :global(.motion) .pick { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; position: absolute; inset-block-end: clamp(1rem, 3.4svh, 2.4rem); inset-inline: 0; }
+  .thumbs { display: flex; gap: .45rem; }
+  .thumbs button { width: 3.5rem; height: 3.5rem; padding: .3rem; border-radius: 50%; border: 2px solid transparent; transition: border-color .3s, scale .3s var(--ease); }
+  .thumbs button:hover { scale: 1.12; }
+  .thumbs button[aria-current] { border-color: var(--gold); }
+  .pick .link { white-space: nowrap; padding-block: .8rem; }
+
+  @media (max-aspect-ratio: 4/5) {
+    :global(.motion) .shade { background: linear-gradient(to top, #150a06 6%, #6b4029 34%, #fff 60%); }
+    :global(.motion) li .wrap { align-items: flex-end; padding-block-end: calc(7.2rem + 3svh); }
+    :global(.motion) .copy { width: 100%; }
+    :global(.motion) .copy .t2 { font-size: clamp(2.3rem, 10.5vw, 4rem); }
+    :global(.motion) .copy .lead { margin-block-start: .5rem; }
+    .thumbs { overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
+    .thumbs button { flex: none; width: 3.2rem; height: 3.2rem; }
+    .pick .link { display: none; }
+  }
+</style>

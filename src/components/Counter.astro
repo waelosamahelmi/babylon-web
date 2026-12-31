@@ -1,0 +1,31 @@
+---
+import { pathOf, useText, type Lang } from "@/lib/i18n";
+import { FOOD_POINTS } from "@/data/places";
+interface Props { lang: Lang; page?: boolean }
+const { lang, page = false } = Astro.props;
+const t = useText(lang);
+const H = page ? "h1" : "h2";
+---
+<section class:list={["counter", { page }]}>
+  <div class="pic"><img src="/film/counter.webp" alt={t("Havainnekuva Babylonin ruokapisteestä marketissa: lämmintä ruokaa vitriinissä, kebabvarras ja tuotehylly", "Visualisation of a Babylon counter in a supermarket: hot food behind glass, a döner spit and a product shelf", "تصوّر لنقطة بيع بابلون داخل سوبرماركت: طعام ساخن وسيخ دونر ورف منتجات")} width="1920" height="1080" loading={page ? "eager" : "lazy"} fetchpriority={page ? "high" : undefined} /></div>
+  <div class="wrap">
+    <H class="t1">{t("Babylon marketissa", "Babylon at the market", "بابلون في السوبرماركت")}</H>
+    <div class="side">
+      <p class="lead">{t(`Tiskeiltämme saa lämmintä ruokaa mukaan ja hyllystä valmiit annokset kotiin. ${FOOD_POINTS.length} ruokapistettä K-Citymarketeissa, Prismoissa ja muissa kaupoissa.`, `Hot food to go from our counters and ready meals from the shelf. ${FOOD_POINTS.length} food points in K-Citymarkets, Prismas and other stores.`, `طعام ساخن من نقاط البيع ووجبات جاهزة من الرف. ${FOOD_POINTS.length} نقطة بيع في المتاجر الفنلندية.`)}</p>
+      {!page && <a class="btn gold" href={pathOf(lang, "points")}>{t("Etsi lähin", "Find the nearest", "ابحث عن الأقرب")}</a>}
+    </div>
+  </div>
+</section>
+<style>
+  .counter { position: relative; background: var(--night); overflow: hidden; }
+  .page { margin-block-start: calc(var(--bar) * -1); }
+  .pic { position: relative; overflow: hidden; }
+  .pic img { width: 100%; height: clamp(26rem, 74svh, 60rem); object-fit: cover; object-position: 56% 50%; }
+  .page .pic img { height: clamp(28rem, 80svh, 62rem); }
+  .pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--night) 0, rgb(18 11 8 / .55) 16%, transparent 42%, transparent 72%, rgb(18 11 8 / .55)); }
+  .wrap { position: relative; margin-block-start: clamp(-9rem, -8vw, -3.5rem); padding-block-end: clamp(4rem, 8vw, 7rem); display: grid; gap: 1.8rem 5rem; }
+  .t1 { text-shadow: 0 .1em .5em rgb(18 11 8 / .55); }
+  .side { max-width: 38rem; }
+  .btn { margin-block-start: 1.6rem; }
+  @media (min-width: 64rem) { .wrap { grid-template-columns: 1.5fr 1fr; align-items: end; } }
+</style>

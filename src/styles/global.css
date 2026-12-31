@@ -1,0 +1,79 @@
+@import "@fontsource/el-messiri/500.css";
+@import "@fontsource/el-messiri/700.css";
+@import "@fontsource/readex-pro/300.css";
+@import "@fontsource/readex-pro/400.css";
+@import "@fontsource/readex-pro/600.css";
+
+/* Colours come from the film: glazed oxblood brick, gold, dark wood, and the dusk sky over the gardens. */
+:root {
+  --night: #120b08;
+  --wood: #24140c;
+  --brick: #641418;
+  --brick-deep: #430c10;
+  --gold: #dcae4c;
+  --gold-pale: #f3dc98;
+  --cream: #f8ecd4;
+  --dusk: #2e3858;
+  --rose: #a95f62;
+  --foil: linear-gradient(100deg, #bd9340, #f1dc8c 36%, #fff4b4 46%, #e2c06a 62%, #c89d44);
+  --display: "El Messiri", Georgia, serif;
+  --body: "Readex Pro", system-ui, sans-serif;
+  --gutter: clamp(1.25rem, 5vw, 5.5rem);
+  --bar: 5rem;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--night); }
+html.lenis { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+body { margin: 0; background: var(--night); color: var(--cream); font: 400 1.0625rem/1.6 var(--body); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1; letter-spacing: -.015em; text-wrap: balance; }
+:lang(ar) :is(h1, h2, h3), :lang(ar):is(h1, h2, h3) { letter-spacing: 0; line-height: 1.3; }
+p { text-wrap: pretty; }
+img, svg, canvas { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+::selection { background: var(--gold); color: var(--night); }
+:focus-visible { outline: 3px solid var(--gold-pale); outline-offset: 4px; border-radius: 4px; }
+
+.wrap { width: 100%; max-width: 94rem; margin-inline: auto; padding-inline: var(--gutter); }
+.band { padding-block: clamp(5rem, 11vw, 10rem); }
+.t1, .t2, .t3 { font-family: var(--display); font-weight: 700; }
+.t1 { font-size: clamp(3.4rem, 10.5vw, 10rem); line-height: .88; letter-spacing: -.03em; }
+.t2 { font-size: clamp(2.6rem, 6.6vw, 6.2rem); line-height: .94; letter-spacing: -.022em; }
+.t3 { font-size: clamp(1.55rem, 2.5vw, 2.25rem); line-height: 1.08; }
+:lang(ar) :is(.t1, .t2, .t3) { letter-spacing: 0; line-height: 1.3; }
+.lead { font-size: clamp(1.08rem, 1.45vw, 1.35rem); font-weight: 300; line-height: 1.55; }
+.num { font-variant-numeric: tabular-nums; }
+.link { text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: .45em; transition: color .2s; }
+.link:hover { color: var(--gold-pale); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Buttons take the arch of the gate */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3.4rem; padding: .8rem 1.75rem; border-radius: 1.8rem 1.8rem .3rem .3rem; font-weight: 600; line-height: 1.15; white-space: nowrap; transition: transform .35s var(--ease), background-position .7s var(--ease), background-color .25s, border-color .25s; }
+.btn:hover { transform: translateY(-4px); }
+.btn:active { transform: none; }
+.btn.gold { background: var(--foil); background-size: 190% 100%; color: #2a180c; }
+.btn.gold:hover { background-position: 95% 0; }
+.btn.line { border: 1.5px solid currentColor; }
+.btn.line:hover { background: rgb(248 236 212 / .12); }
+.row { display: flex; flex-wrap: wrap; gap: .8rem; }
+
+/* Sections rise into place once; without JS they are simply there */
+.motion [data-rise] { opacity: 0; transform: translateY(44px); }
+.motion [data-rise].in { opacity: 1; transform: none; transition: opacity .9s var(--ease), transform 1.1s var(--ease); transition-delay: calc(var(--i, 0) * 80ms); }
+
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  @view-transition { navigation: none; }
+}

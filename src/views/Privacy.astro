@@ -1,0 +1,18 @@
+---
+import Layout from "@/components/Layout.astro";
+import { EMAIL, ORDER_URL } from "@/data/places";
+import { useText, type Lang } from "@/lib/i18n";
+const { lang } = Astro.props as { lang: Lang };
+const t = useText(lang);
+---
+<Layout lang={lang} page="privacy" title={t("Tietosuoja | Ravintola Babylon", "Privacy | Ravintola Babylon", "الخصوصية | رافينتولا بابلون")} description={t("Miten tämä sivusto käsittelee tietoja.", "How this site handles data.", "كيف يتعامل هذا الموقع مع البيانات.")}>
+  <section class="wrap band">
+    <h1 class="t2">{t("Tietosuoja", "Privacy", "الخصوصية")}</h1>
+    <p>{t("Tämä sivusto ei aseta evästeitä eikä seuraa kävijöitä. Palvelin tallentaa tavalliset tekniset lokitiedot, kuten IP-osoitteen, palvelun ylläpitoa ja turvallisuutta varten.", "This site sets no cookies and does not track visitors. The server keeps ordinary technical logs, such as IP addresses, to run the service and keep it safe.", "لا يستخدم هذا الموقع ملفات تعريف الارتباط ولا يتتبع الزوار. يحتفظ الخادم بسجلات تقنية عادية مثل عنوان IP لتشغيل الخدمة وحمايتها.")}</p>
+    <p>{t("Lounaslista haetaan Supabase-palvelusta, joka näkee haun yhteydessä IP-osoitteesi.", "The lunch menu is fetched from Supabase, which sees your IP address when it loads.", "تُحمَّل قائمة الغداء من خدمة Supabase التي ترى عنوان IP عند التحميل.")}</p>
+    <p>{t("Tarjouspyyntö avautuu omaan sähköpostiisi. Käytämme lähettämiäsi tietoja vain pyyntöösi vastaamiseen.", "A quote request opens in your own email app. We use what you send only to answer your request.", "يُفتح طلب العرض في بريدك الخاص، ونستخدم ما ترسله للرد على طلبك فقط.")}</p>
+    <p>{t("Verkkotilaus Lahdesta tapahtuu erillisessä palvelussa, jolla on omat ehtonsa:", "Online orders in Lahti are placed on a separate service with its own terms:", "تتم الطلبات في لاهتي عبر خدمة منفصلة لها شروطها:")} <a class="link" href={ORDER_URL} target="_blank" rel="noopener">ravintolababylonlahti.fi</a></p>
+    <p>{t("Kysymykset ja tietopyynnöt:", "Questions and data requests:", "للأسئلة وطلبات البيانات:")} <a class="link" href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+  </section>
+</Layout>
+<style> p { max-width: 44rem; margin-block-start: 1.6rem; } </style>

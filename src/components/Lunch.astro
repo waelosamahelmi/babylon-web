@@ -1,0 +1,47 @@
+---
+import { useText, type Lang } from "@/lib/i18n";
+const { lang } = Astro.props as { lang: Lang };
+const t = useText(lang);
+const words = {
+  loading: t("Haetaan lounaslistaa…", "Loading the lunch menu…", "جارٍ تحميل القائمة…"),
+  empty: t("Tämän viikon listaa ei ole vielä julkaistu.", "This week’s menu hasn’t been published yet.", "لم تُنشر قائمة هذا الأسبوع بعد."),
+  failed: t("Lounaslistaa ei saatu haettua. Yritä hetken päästä uudelleen tai soita ravintolaan.", "Couldn’t load the lunch menu. Try again in a moment, or call the restaurant.", "تعذّر تحميل قائمة الغداء. حاول بعد قليل أو اتصل بالمطعم."),
+  week: t("Viikko", "Week", "أسبوع"), today: t("Tänään", "Today", "اليوم"),
+  vegan: t("vegaaninen", "vegan", "نباتي"), gluten: t("gluteeniton", "gluten-free", "خالٍ من الغلوتين"), lactose: t("laktoositon", "lactose-free", "خالٍ من اللاكتوز"), milk: t("maidoton", "dairy-free", "خالٍ من الحليب"), hot: t("tulinen", "spicy", "حار"),
+};
+---
+<section class="wrap lunch" data-lunch data-words={JSON.stringify(words)}>
+  <div class="tools">
+    <div class="tabs" role="group" aria-label={t("Ravintola", "Restaurant", "المطعم")} data-branches></div>
+    <div class="week">
+      <button type="button" data-step="-1" aria-label={t("Edellinen viikko", "Previous week", "الأسبوع السابق")}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+      <p class="t3 num" aria-live="polite" data-week></p>
+      <button type="button" data-step="1" aria-label={t("Seuraava viikko", "Next week", "الأسبوع التالي")}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+    </div>
+  </div>
+  <div data-list aria-live="polite"><p class="t3 note">{words.loading}</p></div>
+  <p class="diet">{t("Kerro allergioista ja erityisruokavalioista henkilökunnalle ennen tilaamista.", "Tell our staff about allergies and special diets before you order.", "أخبر الموظفين عن الحساسية والحميات الخاصة قبل الطلب.")}</p>
+</section>
+<script>import "@/scripts/lunch";</script>
+<style is:global>
+  .lunch { padding-block: 2.5rem 6rem; }
+  .lunch .tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.2rem; }
+  .lunch .tabs { display: flex; gap: .5rem; min-height: 3rem; }
+  .lunch .tabs button { min-height: 3rem; padding: .5rem 1.4rem; border: 1.5px solid rgb(248 236 212 / .5); border-radius: 1.5rem 1.5rem .25rem .25rem; font-weight: 600; }
+  .lunch .tabs [aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--night); }
+  .lunch .week { display: flex; align-items: center; gap: .8rem; }
+  .lunch .week p { min-width: 9.5rem; text-align: center; }
+  .lunch .week button { width: 3rem; height: 3rem; display: grid; place-content: center; border: 1.5px solid rgb(248 236 212 / .5); border-radius: 50%; }
+  .lunch .week button:hover { border-color: var(--gold); color: var(--gold-pale); }
+  [dir="rtl"] .lunch .week svg { transform: scaleX(-1); }
+  .lunch .note { padding-block: 5rem; max-width: 38rem; line-height: 1.25; }
+  .lunch .day { display: grid; gap: .8rem 3rem; padding-block: 2rem; border-block-end: 1px solid rgb(248 236 212 / .22); }
+  .lunch .day.now { margin-inline: calc(var(--gutter) * -.5); padding-inline: calc(var(--gutter) * .5); background: var(--brick); border-radius: .5rem; }
+  .lunch .day small { display: block; margin-block-start: .3rem; font-size: 1rem; color: #dcc6a2; }
+  .lunch .day .cost { margin-block-start: .5rem; font: 700 1.6rem/1.2 var(--display); color: var(--gold-pale); }
+  .lunch .day li + li { margin-block-start: 1.1rem; }
+  .lunch .day b { font-size: 1.15rem; }
+  .lunch .day .tags { color: #c6d68a; }
+  .lunch .diet { margin-block-start: 2.5rem; max-width: 42rem; color: #dcc6a2; }
+  @media (min-width: 48rem) { .lunch .day { grid-template-columns: 15rem 1fr; } }
+</style>

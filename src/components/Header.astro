@@ -1,0 +1,83 @@
+---
+import { LANGS, LANG_NAMES, pathOf, useText, type Lang, type Page } from "@/lib/i18n";
+import { ORDER_URL } from "@/data/places";
+interface Props { lang: Lang; page: Page; overlay: boolean }
+const { lang, page, overlay } = Astro.props;
+const t = useText(lang);
+const nav: [Page, string][] = [
+  ["menu", t("Menu", "Menu", "القائمة")],
+  ["products", t("Tuotteet", "Products", "المنتجات")],
+  ["lunch", t("Lounas", "Lunch", "الغداء")],
+  ["points", t("Ruokapisteet", "Food points", "نقاط البيع")],
+  ["catering", t("Juhlat", "Catering", "الحفلات")],
+  ["houses", t("Ravintolat", "Restaurants", "المطاعم")],
+  ["about", t("Meistä", "About", "من نحن")],
+];
+---
+<header class:list={["bar", { overlay }]} data-bar>
+  <div class="wrap inner">
+    <a href={pathOf(lang, "home")} class="crest" aria-label={t("Ravintola Babylon, etusivu", "Ravintola Babylon, home", "رافينتولا بابلون، الرئيسية")}>
+      <img src="/img/crest-sm.webp" alt="" width="220" height="178" />
+    </a>
+    <nav class="links" aria-label={t("Päävalikko", "Main", "القائمة الرئيسية")}>
+      {nav.map(([p, label]) => <a href={pathOf(lang, p)} aria-current={p === page ? "page" : undefined}>{label}</a>)}
+    </nav>
+    <div class="end">
+      <ul class="langs" aria-label={t("Kieli", "Language", "اللغة")}>
+        {LANGS.filter((l) => l !== lang).map((l) => <li><a href={pathOf(l, page)} hreflang={l} lang={l}>{LANG_NAMES[l]}</a></li>)}
+      </ul>
+      <a class="btn gold order" href={ORDER_URL} target="_blank" rel="noopener">{t("Tilaa Lahdesta", "Order in Lahti", "اطلب من لاهتي")}</a>
+      <button class="burger" type="button" data-menu-open aria-expanded="false" aria-controls="sheet" aria-label={t("Avaa valikko", "Open menu", "افتح القائمة")}><i></i><i></i></button>
+    </div>
+  </div>
+</header>
+
+<dialog id="sheet" class="sheet" data-menu aria-label={t("Valikko", "Menu", "القائمة")}>
+  <div class="wrap top">
+    <img src="/img/crest-sm.webp" alt="" width="220" height="178" loading="lazy" />
+    <button type="button" data-menu-close aria-label={t("Sulje", "Close", "إغلاق")}><svg viewBox="0 0 24 24" width="30" height="30" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20" /></svg></button>
+  </div>
+  <nav class="wrap" aria-label={t("Päävalikko", "Main", "القائمة الرئيسية")}>
+    {nav.map(([p, label], i) => <a href={pathOf(lang, p)} style={`--i:${i}`}>{label}</a>)}
+  </nav>
+  <div class="wrap foot">
+    <ul>{LANGS.map((l) => <li><a href={pathOf(l, page)} hreflang={l} lang={l} aria-current={l === lang ? "true" : undefined}>{LANG_NAMES[l]}</a></li>)}</ul>
+    <a class="btn gold" href={ORDER_URL} target="_blank" rel="noopener">{t("Tilaa Lahdesta", "Order in Lahti", "اطلب من لاهتي")}</a>
+  </div>
+</dialog>
+
+<style>
+  .bar { position: sticky; inset-block-start: 0; z-index: 40; background: var(--night); transition: background-color .4s, transform .5s var(--ease); }
+  .bar.overlay { position: fixed; inset-inline: 0; background: linear-gradient(rgb(18 11 8 / .82), transparent); }
+  .bar.overlay.solid { background: var(--night); }
+  .bar.away { transform: translateY(-100%); }
+  .bar.away:focus-within { transform: none; }
+  .inner { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; height: var(--bar); }
+  .crest img { width: auto; height: 4.1rem; }
+  .links { display: none; gap: clamp(1.1rem, 2vw, 2.2rem); }
+  .links a { position: relative; padding-block: .8rem; white-space: nowrap; }
+  .links a::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: .45rem; height: 2px; background: var(--gold); scale: 0 1; transition: scale .35s var(--ease); }
+  .links a:hover::after, .links a[aria-current]::after { scale: 1; }
+  .end { display: flex; align-items: center; gap: clamp(.6rem, 1.6vw, 1.6rem); }
+  .langs { display: none; gap: 1rem; }
+  .langs a { display: block; padding-block: .8rem; }
+  .langs a:hover { color: var(--gold-pale); }
+  .order { min-height: 2.9rem; padding: .55rem 1.2rem; }
+  .burger { width: 2.9rem; height: 2.9rem; display: grid; place-content: center; gap: .5rem; }
+  .burger i { display: block; width: 1.7rem; height: 2px; background: currentColor; }
+  @media (min-width: 72rem) { .links, .langs { display: flex; } .burger { display: none; } }
+
+  .sheet { width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--brick); color: var(--cream); overflow-y: auto; }
+  .sheet[open] { display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; justify-content: space-between; height: var(--bar); flex: none; }
+  .top img { width: auto; height: 4.1rem; }
+  .top button { width: 2.9rem; height: 2.9rem; display: grid; place-content: center; }
+  .sheet nav { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-block: 1.5rem; }
+  .sheet nav a { padding-block: .5rem; font: 700 clamp(2.2rem, 10vw, 3.4rem)/1.1 var(--display); }
+  .sheet[open] nav a { animation: in .6s var(--ease) calc(var(--i) * 45ms) both; }
+  .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.2rem; padding-block-end: 2rem; }
+  .foot ul { display: flex; gap: 1.3rem; }
+  .foot li a { display: block; padding-block: .7rem; }
+  .foot [aria-current] { color: var(--gold-pale); font-weight: 600; }
+  @keyframes in { from { opacity: 0; transform: translateY(26px); } }
+</style>

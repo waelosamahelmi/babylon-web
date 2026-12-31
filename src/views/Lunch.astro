@@ -1,0 +1,13 @@
+---
+import Layout from "@/components/Layout.astro";
+import PageHead from "@/components/PageHead.astro";
+import Lunch from "@/components/Lunch.astro";
+import { useText, type Lang } from "@/lib/i18n";
+const { lang } = Astro.props as { lang: Lang };
+const t = useText(lang);
+---
+<Layout lang={lang} page="lunch" title={t("Lounas | Ravintola Babylon", "Lunch | Ravintola Babylon", "الغداء | رافينتولا بابلون")}
+  description={t("Viikon lounaslista Tampereen ja Kouvolan ravintoloissa.", "This week’s lunch menu in our Tampere and Kouvola restaurants.", "قائمة غداء الأسبوع في مطعمينا في تامبيري وكوفولا.")}>
+  <PageHead title={t("Lounas", "Lunch", "الغداء")} position="30% 65%"><p class="lead">{t("Tampereella ja Kouvolassa klo 10.30 alkaen.", "In Tampere and Kouvola from 10:30.", "في تامبيري وكوفولا ابتداءً من 10:30.")}</p></PageHead>
+  <Lunch lang={lang} />
+</Layout>

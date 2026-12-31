@@ -1,0 +1,51 @@
+---
+import { pathOf, useText, type Lang, type Page } from "@/lib/i18n";
+import { EMAIL, HOUSES, SOCIAL } from "@/data/places";
+import { mapsUrl, phone } from "@/lib/format";
+const { lang } = Astro.props as { lang: Lang };
+const t = useText(lang);
+const nav: [Page, string][] = [
+  ["menu", t("Menu", "Menu", "القائمة")], ["products", t("Tuotteet", "Products", "المنتجات")], ["lunch", t("Lounas", "Lunch", "الغداء")], ["points", t("Ruokapisteet", "Food points", "نقاط البيع")],
+  ["catering", t("Juhlat", "Catering", "الحفلات")], ["houses", t("Ravintolat", "Restaurants", "المطاعم")], ["about", t("Meistä", "About", "من نحن")], ["privacy", t("Tietosuoja", "Privacy", "الخصوصية")],
+];
+---
+<footer>
+  <div class="wrap grid">
+    <div>
+      <img src="/img/crest.webp" alt="Ravintola Babylon" width="900" height="730" loading="lazy" />
+      <p class="t3">{t("Hyvää ruokaa, parempia hetkiä!", "Good food, better moments!", "طعام طيب ولحظات أجمل!")}</p>
+    </div>
+    <div>
+      <ul class="houses">
+        {HOUSES.map((h) => (
+          <li>
+            <h2 class="t3">{h.name}</h2>
+            <a href={mapsUrl(`Ravintola Babylon, ${h.address}, ${h.postal} ${h.city}`)} target="_blank" rel="noopener">{h.address}<br />{h.postal} {h.city}</a>
+            <a class="num" dir="ltr" href={`tel:${h.phone}`}>{phone(h.phone)}</a>
+          </li>
+        ))}
+      </ul>
+      <ul class="flat">{nav.map(([p, label]) => <li><a href={pathOf(lang, p)}>{label}</a></li>)}</ul>
+      <ul class="flat"><li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>{SOCIAL.map(([n, u]) => <li><a href={u} target="_blank" rel="noopener">{n}</a></li>)}</ul>
+      <p class="by">© {new Date().getFullYear()} Ravintola Babylon. {t("Sivusto:", "Site by", "تصميم الموقع:")} <a class="link" href="https://helmies.fi" target="_blank" rel="noopener">Helmies</a></p>
+    </div>
+  </div>
+</footer>
+<style>
+  footer { background: var(--night); padding-block: clamp(3.5rem, 7vw, 6rem) 3rem; }
+  .grid { display: grid; gap: 3rem; }
+  img { width: 13rem; }
+  .t3 { color: var(--gold-pale); }
+  img + .t3 { margin-block-start: 1.5rem; }
+  .houses { display: grid; gap: 2rem; }
+  .houses .t3 { margin-block-end: .5rem; }
+  .houses a { display: block; width: fit-content; padding-block: .2rem; }
+  .flat { display: flex; flex-wrap: wrap; gap: 0 1.8rem; }
+  .flat:first-of-type { margin-block-start: 0; }
+  .houses + .flat { margin-block-start: 2.5rem; padding-block-start: 1.2rem; border-block-start: 1px solid rgb(248 236 212 / .2); }
+  .flat a { display: block; padding-block: .55rem; }
+  a:hover { color: var(--gold-pale); }
+  .by { margin-block-start: 1.6rem; font-size: .95rem; color: #cbb692; }
+  @media (min-width: 40rem) { .houses { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 64rem) { .grid { grid-template-columns: 1fr 2.2fr; } }
+</style>

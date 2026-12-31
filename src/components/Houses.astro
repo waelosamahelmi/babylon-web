@@ -1,0 +1,58 @@
+---
+import { pathOf, pick, useText, type Lang, type Text } from "@/lib/i18n";
+import { DELIVERY, HOUSES, ORDER_URL } from "@/data/places";
+import { mapsUrl, phone } from "@/lib/format";
+const { lang } = Astro.props as { lang: Lang };
+const t = useText(lang);
+const days: Text[] = [["Maanantai", "Monday", "الاثنين"], ["Tiistai", "Tuesday", "الثلاثاء"], ["Keskiviikko", "Wednesday", "الأربعاء"], ["Torstai", "Thursday", "الخميس"], ["Perjantai", "Friday", "الجمعة"], ["Lauantai", "Saturday", "السبت"], ["Sunnuntai", "Sunday", "الأحد"]];
+---
+<div class="wrap houses">
+  {HOUSES.map((h) => (
+    <article id={h.id}>
+      <div data-rise>
+        <h2 class="t2">{h.name}</h2>
+        <p class="status" data-status={h.id}></p>
+        <p class="addr"><a class="link" href={mapsUrl(`Ravintola Babylon, ${h.address}, ${h.postal} ${h.city}`)} target="_blank" rel="noopener">{h.address}, {h.postal} {h.city}</a></p>
+        <p><a class="num tel" dir="ltr" href={`tel:${h.phone}`}>{phone(h.phone)}</a></p>
+        <p><a class="mail" href={`mailto:${h.email}`}>{h.email}</a></p>
+        <div class="row">
+          {h.id === "lahti"
+            ? <a class="btn gold" href={ORDER_URL} target="_blank" rel="noopener">{t("Tilaa Lahdesta", "Order in Lahti", "اطلب من لاهتي")}</a>
+            : <a class="btn line" href={pathOf(lang, "lunch")}>{t("Viikon lounas", "This week’s lunch", "غداء الأسبوع")}</a>}
+        </div>
+      </div>
+      <div data-rise>
+        <table class="num" data-hours={h.id}>
+          <caption class="sr">{t("Aukioloajat", "Opening hours", "ساعات العمل")}, {h.name}</caption>
+          <tbody>{h.hours.map((slot, i) => <tr><th scope="row">{pick(lang, days[i]!)}</th><td dir="ltr">{slot ? `${slot[0]}–${slot[1]}` : t("Suljettu", "Closed", "مغلق")}</td></tr>)}</tbody>
+        </table>
+        {h.id === "lahti" && (
+          <div class="delivery">
+            <h3 class="t3">{t("Kotiinkuljetus", "Delivery", "التوصيل")}</h3>
+            <dl class="num" dir="ltr">{DELIVERY.map(([km, price]) => <div><dt>{km}</dt><dd>{price}</dd></div>)}</dl>
+          </div>
+        )}
+      </div>
+    </article>
+  ))}
+</div>
+<style>
+  article { display: grid; gap: 2.5rem clamp(3rem, 8vw, 9rem); padding-block: clamp(3.5rem, 7vw, 6.5rem); scroll-margin-top: var(--bar); }
+  article + article { border-block-start: 1px solid rgb(248 236 212 / .25); }
+  .status { min-height: 1.7em; margin-block: 1.4rem 1rem; font-weight: 600; font-size: 1.15rem; color: #e8b7a6; }
+  .status:global(.is-open) { color: #c6d68a; }
+  .addr { font-size: 1.15rem; }
+  .tel { display: inline-block; margin-block-start: .9rem; font: 700 clamp(1.8rem, 3vw, 2.6rem)/1.2 var(--display); color: var(--gold-pale); }
+  .mail { display: inline-block; padding-block: .5rem; overflow-wrap: anywhere; }
+  .tel:hover, .mail:hover { color: #fff; }
+  .row { margin-block-start: 1.4rem; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding-block: .62rem; border-block-end: 1px solid rgb(248 236 212 / .2); font-weight: 400; text-align: start; }
+  td { text-align: end; }
+  tr:global(.today) > * { font-weight: 600; color: var(--gold-pale); }
+  .delivery { margin-block-start: 2.5rem; }
+  dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.4rem, 1fr)); gap: 1rem; margin-block-start: 1rem; }
+  dt { color: #dcc6a2; white-space: nowrap; }
+  dd { font: 700 1.5rem/1.2 var(--display); color: var(--gold-pale); white-space: nowrap; }
+  @media (min-width: 60rem) { article { grid-template-columns: 1.15fr 1fr; } }
+</style>
